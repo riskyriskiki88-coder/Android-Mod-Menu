@@ -13,8 +13,14 @@ jobs:
           java-version: 17
       - name: Accept licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-      - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug
+      - name: Install Gradle
+        run: |
+          VER=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | sed -E 's/.*gradle-([0-9.]+)-.*/\1/')
+          echo "Gradle $VER"
+          wget -q https://services.gradle.org/distributions/gradle-$VER-bin.zip
+          unzip -q gradle-$VER-bin.zip -d $HOME
+          echo "$HOME/gradle-$VER/bin" >> $GITHUB_PATH
+      - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
