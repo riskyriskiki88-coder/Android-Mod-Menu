@@ -13,6 +13,10 @@ jobs:
           java-version: 17
       - name: Accept licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+      - name: Tambah ESP ke menu
+        run: |
+          sed -i 's/getContext = context;/getContext = context; ESP.start(context);/' app/src/main/java/com/android/support/Menu.java
+          grep -n "ESP.start" app/src/main/java/com/android/support/Menu.java
       - name: Install Gradle
         run: |
           VER=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | sed -E 's/.*gradle-([0-9.]+)-.*/\1/')
